@@ -1,9 +1,11 @@
 const filters = document.querySelectorAll('[data-filter]');
 const search = document.querySelector('#game-search');
 const coverCount = document.querySelector('#cover-count');
+const normalizeTitle = value => value.toLowerCase().replace(/\band\b/g, '').replace(/[^a-z0-9]/g, '');
 const games = Array.from(document.querySelectorAll('[data-game]'), (card) => ({
   card,
-  title: card.querySelector('h3').textContent.toLowerCase()
+  title: normalizeTitle(card.querySelector('h3').textContent),
+  alias: normalizeTitle(card.dataset.alias || '')
 }));
 let category = 'all';
 const PREVIEW = 12;
@@ -11,10 +13,11 @@ const moreButton = document.querySelector('#gallery-more');
 let showAll = false;
 
 function updateGallery() {
-  const query = search.value.trim().toLowerCase();
+  const query = normalizeTitle(search.value);
   const matches = [];
   for (const item of games) {
-    const isMatch = (category === 'all' || item.card.dataset.game === category) && item.title.includes(query);
+    const isMatch = (category === 'all' || item.card.dataset.game === category) &&
+      (item.title.includes(query) || item.alias.includes(query));
     item.card.hidden = !isMatch;
     if (isMatch) matches.push(item.card);
   }
@@ -41,6 +44,8 @@ for (const filter of filters) {
   });
 }
 search.addEventListener('input', updateGallery);
+const requestedTitle = new URLSearchParams(window.location.search).get('q');
+if (requestedTitle !== null) search.value = requestedTitle;
 updateGallery();
 
 moreButton.addEventListener('click', () => {

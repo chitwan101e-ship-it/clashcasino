@@ -7,12 +7,17 @@ function menuIsOpen() {
   return menuButton.getAttribute('aria-expanded') === 'true';
 }
 
+function setMenuOpen(open) {
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+}
+
 function closeMenu() {
-  menuButton.setAttribute('aria-expanded', 'false');
+  setMenuOpen(false);
 }
 
 menuButton.addEventListener('click', () => {
-  menuButton.setAttribute('aria-expanded', String(!menuIsOpen()));
+  setMenuOpen(!menuIsOpen());
 });
 
 primaryNav.addEventListener('click', event => {
